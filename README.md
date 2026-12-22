@@ -4,6 +4,8 @@
 
 A neighbourhood tool-lending board. Neighbours list tools they're willing to lend, request to borrow each other's tools for a date range, and get automated notifications and overdue reminders through n8n.
 
+**Live demo:** https://lendloop-xi-bay.vercel.app (sign in with Google or email; Clerk runs in development mode, so a small "Development mode" badge shows on the sign-in box. The n8n automations run on a self-hosted instance, so notifications and reminders fire only while it is running; if it is offline, the failures appear under Admin → Automation failures.)
+
 **Stack:** Next.js 15 (App Router) · TypeScript · Clerk (auth) · Convex (data + backend logic) · n8n (self-hosted via Docker) · Tailwind CSS
 
 ---
