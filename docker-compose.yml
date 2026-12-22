@@ -1,0 +1,34 @@
+# Self-hosted n8n for LendLoop.
+#   cp n8n/.env.example n8n/.env   # then fill in the values
+#   docker compose up -d           # n8n on http://localhost:5678
+#   docker compose --profile tunnel up -d   # also start a public HTTPS tunnel so Convex (cloud) can reach n8n
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.18
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file: n8n/.env
+    environment:
+      # Code nodes read secrets from the environment ($env) and use Node's crypto for HMAC.
+      # This keeps secrets out of the workflow JSON entirely.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-UTC}
+      TZ: ${GENERIC_TIMEZONE:-UTC}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+  # Optional: a free Cloudflare quick tunnel that gives n8n a public https URL
+  # (printed in `docker compose logs tunnel`). Not needed if you use n8n Cloud.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate --url http://n8n:5678
+    depends_on: [n8n]
+
+volumes:
+  n8n_data:
